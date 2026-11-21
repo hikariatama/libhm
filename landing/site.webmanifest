@@ -1,0 +1,8 @@
+{
+  "name": "libhm",
+  "short_name": "libhm",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    { "src": "/assets/libhm-favicon.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

@@ -1,3 +1,7 @@
+# Checks and builds every push and pull request. Each push to main (or a manual run on main) also keeps one
+# DRAFT release vX.Y.Z of the current VERSION: it is created once, later runs replace its assets and target commit
+# but never its title or text. Once that version is published, main pushes only report a notice until VERSION
+# changes. The workflow never publishes a release and never creates a tag; publishing the draft stays manual.
 name: CI
 
 on:
@@ -11,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -83,6 +87,9 @@ jobs:
           persist-credentials: false
       - name: Configure build paths
         run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "LIBHM_VERSION=$version" >> "$GITHUB_ENV"
           echo "PHOTO_ATLAS_DERIVED_DATA=$RUNNER_TEMP/libhm-build" >> "$GITHUB_ENV"
           echo "LIBHM_DMG_VENV=$RUNNER_TEMP/libhm-dmg-venv" >> "$GITHUB_ENV"
       - name: Build application
@@ -94,8 +101,8 @@ jobs:
       - name: Collect release packages
         run: |
           mkdir -p "$RUNNER_TEMP/distribution"
-          cp "$RUNNER_TEMP/libhm.dmg" "$RUNNER_TEMP/distribution/libhm-macos-universal.dmg"
-          ditto -c -k --sequesterRsrc --keepParent "$PHOTO_ATLAS_DERIVED_DATA/Build/Products/Release/libhm.app" "$RUNNER_TEMP/distribution/libhm-macos-universal.zip"
+          cp "$RUNNER_TEMP/libhm.dmg" "$RUNNER_TEMP/distribution/libhm-$LIBHM_VERSION-macos-universal.dmg"
+          ditto -c -k --sequesterRsrc --keepParent "$PHOTO_ATLAS_DERIVED_DATA/Build/Products/Release/libhm.app" "$RUNNER_TEMP/distribution/libhm-$LIBHM_VERSION-macos-universal.zip"
       - name: Check source tree
         run: git diff --exit-code
       - name: Upload distribution
@@ -120,7 +127,7 @@ jobs:
       attestations: write
     steps:
       - name: Download distribution from this build
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: libhm-macos-universal
           path: artifacts
@@ -147,7 +154,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Download verified distributions
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: libhm-macos-universal
           path: artifacts
@@ -161,7 +168,27 @@ jobs:
               --source-digest "$GITHUB_SHA" --source-ref refs/heads/main \
               --deny-self-hosted-runners
           done
-      - name: Replace version draft and its assets
+      - name: Find the draft of this version
+        id: find
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/publish-draft.py artifacts
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/publish-draft.py find
+      - name: Create the draft release
+        id: create
+        if: steps.find.outputs.action == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.find.outputs.release_id }}
+        run: python3 scripts/publish-draft.py create
+      - name: Upload the assets
+        if: steps.find.outputs.action == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.create.outputs.release_id }}
+        run: python3 scripts/publish-draft.py upload artifacts
+      - name: Check the draft
+        if: steps.find.outputs.action == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.create.outputs.release_id }}
+        run: python3 scripts/publish-draft.py check artifacts

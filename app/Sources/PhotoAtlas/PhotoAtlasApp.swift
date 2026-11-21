@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct PhotoAtlasApp: App {
     var body: some Scene {
-        WindowGroup {
+        WindowGroup("libhm") {
             ContentView()
         }
         .windowStyle(.hiddenTitleBar)

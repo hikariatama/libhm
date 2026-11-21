@@ -4,10 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj'; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; worker-src blob:; font-src 'self' https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'" />
-    <title>libhm</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj'; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; worker-src blob:; font-src 'self' https://tiles.openfreemap.org; manifest-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>libhm · apple heatmaps</title>
+    <meta property="og:title" content="libhm" />
+    <meta name="application-name" content="libhm" />
+    <meta name="apple-mobile-web-app-title" content="libhm" />
+    <meta name="theme-color" content="#0b0b0b" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="description" content="A photo map for Apple Photos. See where your photos were taken and open the ones from any place." />
-    <link rel="icon" type="image/png" href="assets/icon-64.png?v=ios-20261026" />
+    <link rel="icon" type="image/png" href="/assets/libhm-favicon.png" />
     <link rel="apple-touch-icon" href="assets/icon.png?v=ios-20261026" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous" />
     <link rel="stylesheet" href="style.css" />
@@ -44,7 +49,7 @@
         </div>
         <nav class="actions site-actions">
           <!-- Placeholder URLs for the build and repository. -->
-          <a class="site-button primary" href="https://github.com/hikariatama/libhm/releases/latest/download/libhm-macos-universal.dmg">Download for macOS</a>
+          <a class="site-button primary" href="https://github.com/hikariatama/libhm/releases/latest">Download for macOS</a>
           <a class="site-button" href="https://github.com/hikariatama/libhm">GitHub</a>
         </nav>
       </header>

@@ -19,7 +19,7 @@
   </tbody>
 </table>
 
-CI replaces the draft for this version on rebuild. Before publication, maintainers can download it from [Releases](https://github.com/hikariatama/libhm/releases). Checksums: `SHA256SUMS.txt`.
+Each push to `main` updates the draft `v<VERSION>` with `libhm-<version>-macos-universal.dmg` and `SHA256SUMS`. Before publication, maintainers can download it from [Releases](https://github.com/hikariatama/libhm/releases).
 
 
 ## Prerequisites
@@ -54,12 +54,6 @@ cd app
 
 See [build, extension setup and privacy](app/README.md) and the [landing page](landing/README.md).
 
-## Repository and deployment
-
-The application and static landing share this repository. The root Dockerfile
-serves only `landing/`. Keep the deployment mirror on the reviewed `main` commit;
-deployment is manual. Development boundaries are in [AGENTS.md](AGENTS.md).
-
 ## Release integrity and secret scanning
 
 CI checks Git history and the working tree with checksum-pinned Gitleaks.
@@ -71,8 +65,10 @@ Builds use a checksum-verified XcodeGen archive and hash-locked Python wheels.
 archive fails verification; PATH/Homebrew XcodeGen binaries are not used.
 
 GitHub release packages are attested in a separate job and their source commit,
-workflow and `main` ref are verified before creating or refreshing a draft.
-Only the current `main` commit can produce a release draft. Publish the draft
-manually after review. Published releases and their tags cannot be overwritten:
-increment `VERSION` and the application's version settings for the next release.
-Private drafts may still be rebuilt. Tag-triggered builds do not publish assets.
+workflow and `main` ref are verified before the draft is touched.
+Only the current `main` commit updates the one draft `v<VERSION>`: the first run
+creates it, later runs replace its assets and target commit but keep its title and
+text. CI never publishes a release or creates a tag; publish the draft manually
+after reviewing its assets and checksums. Once `v<VERSION>` is published, `main`
+pushes only report a notice: increment `VERSION` and the application's version
+settings for the next release. Tag-triggered and pull request builds do not touch releases.
